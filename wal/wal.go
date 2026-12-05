@@ -55,6 +55,10 @@ func (w *WAL) Append(entry LogEntry) error {
 		return fmt.Errorf("flush entry: %w", err)
 	}
 
+	if err := w.file.Sync(); err != nil {
+		return fmt.Errorf("sync entry: %w", err)
+	}
+
 	return nil
 }
 
