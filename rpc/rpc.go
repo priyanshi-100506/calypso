@@ -14,12 +14,21 @@ type RequestVoteReply struct {
 	VoteGranted bool
 }
 
+// LogEntry represents a single replicated state machine command.
+type LogEntry struct {
+	Term  uint64
+	Op    string
+	Key   string
+	Value string
+}
+
 // AppendEntriesArgs is sent by the leader for heartbeats and log replication.
 type AppendEntriesArgs struct {
 	Term         uint64
 	LeaderID     string
 	PrevLogIndex uint64
 	PrevLogTerm  uint64
+	Entries      []LogEntry
 	LeaderCommit uint64
 }
 
