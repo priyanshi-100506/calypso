@@ -12,3 +12,6 @@
   - Using a 1-based log slice (index 0 dummy `{Term: 0}`) eliminates off-by-one edge cases in `PrevLogIndex`/`PrevLogTerm` consistency checks.
   - Heartbeats must carry `nextIndex`-based `Entries` (not just empty heartbeats) so partitioned/lagging followers automatically catch up after healing.
   - `ReadIndex` prevents stale reads from a deposed leader by confirming majority heartbeat acks before returning `commitIndex`.
+- **Stage 4 (Chaos & Log Up-To-Date Safety)**:
+  - Without checking `LastLogTerm` / `LastLogIndex` in `RequestVote`, a partitioned/lagging node can win an election and overwrite committed entries.
+  - Chaos testing (`cmd/chaos`) caught this linearizability bug immediately where unit tests alone did not.

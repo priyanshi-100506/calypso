@@ -23,3 +23,9 @@
 - **Context**: Moving from in-memory tests to multi-process clusters requires a concrete network transport and read-safety guarantees.
 - **Decision**: Add `rpc.NewHTTPMux` and `rpc.HTTPClient` for `/raft/vote` and `/raft/append`, persist Raft log entries to `<statePath>.wal`, and add `Node.ReadIndex` to confirm leadership via heartbeat quorum before serving reads.
 - **Trade-offs**: HTTP/JSON is human-readable and easy to debug, with higher serialization overhead than gRPC/protobuf.
+
+## ADR-005: Raft Log Up-To-Date Check & Chaos Linearizability Harness
+- **Status**: Accepted
+- **Context**: Chaos testing revealed that a lagging node could win an election during a partition and overwrite committed entries.
+- **Decision**: Enforce Raft's `LastLogTerm` / `LastLogIndex` up-to-date check in `HandleRequestVote` and validate with `cmd/chaos` and GitHub Actions `-race` CI.
+- **Trade-offs**: Guarantees committed entries are never lost across leader failovers.
