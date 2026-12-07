@@ -197,7 +197,11 @@ func (n *Node) HandleRequestVote(args rpc.RequestVoteArgs) rpc.RequestVoteReply 
 		n.persistLocked()
 	}
 
-	if n.votedFor == "" || n.votedFor == args.CandidateID {
+	myLastIdx := uint64(len(n.log) - 1)
+	myLastTerm := n.log[myLastIdx].Term
+	upToDate := args.LastLogTerm > myLastTerm || (args.LastLogTerm == myLastTerm && args.LastLogIndex >= myLastIdx)
+
+	if (n.votedFor == "" || n.votedFor == args.CandidateID) && upToDate {
 		n.votedFor = args.CandidateID
 		n.lastContact = time.Now()
 		n.persistLocked()
@@ -407,6 +411,8 @@ func (n *Node) StartElection(sendVote func(peerID string, args rpc.RequestVoteAr
 	n.persistLocked()
 	term := n.currentTerm
 	id := n.id
+	lastIdx := uint64(len(n.log) - 1)
+	lastTerm := n.log[lastIdx].Term
 	peers := append([]string(nil), n.peers...)
 	n.mu.Unlock()
 
@@ -415,8 +421,10 @@ func (n *Node) StartElection(sendVote func(peerID string, args rpc.RequestVoteAr
 
 	for _, peer := range peers {
 		reply, ok := sendVote(peer, rpc.RequestVoteArgs{
-			Term:        term,
-			CandidateID: id,
+			Term:         term,
+			CandidateID:  id,
+			LastLogIndex: lastIdx,
+			LastLogTerm:  lastTerm,
 		})
 		if !ok {
 			continue
